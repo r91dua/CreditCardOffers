@@ -3,7 +3,8 @@
 
   const HELPERS = [
     { bank: "chase", label: "Chase Offers", file: "./Chase_Offers.js", controller: "chaseOffersHelper" },
-    { bank: "amex", label: "Amex Offers", file: "./AMEX_Offers.js", controller: "amexOffersHelper" }
+    { bank: "amex", label: "Amex Offers", file: "./AMEX_Offers.js", controller: "amexOffersHelper" },
+    { bank: "citi", label: "Citi Merchant Offers", file: "./Citi_Offers.js", controller: "citiOffersHelper" }
   ];
   const byId = (id) => document.getElementById(id);
   const dialog = byId("copy-dialog");

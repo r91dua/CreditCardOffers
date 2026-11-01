@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f5f0">
-  <meta name="description" content="Install local Chase and American Express offer helpers. Preview available offers, add one to test, then add the rest for your selected card.">
+  <meta name="description" content="Install Chase, American Express, and Citi merchant offer helpers. Preview available offers, add one to test, then continue from your bank's page.">
   <title>Credit Card Offers — bookmark helpers</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./installer.css">
@@ -55,8 +55,19 @@
             <p class="load-status" id="amex-status" role="status" aria-live="polite">Loading helper…</p>
             <div class="card-footer"><span id="amex-version">Checking version</span><a href="./AMEX_Offers.js" target="_blank" rel="noopener">View source <span aria-hidden="true">↗</span></a></div>
           </article>
+
+          <article class="helper-card citi" data-bank="citi" aria-labelledby="citi-title">
+            <div class="card-topline"><span class="bank-icon" aria-hidden="true">C</span><span class="validation-tag pending">Test one first</span></div>
+            <h3 id="citi-title">Citi Merchant Offers</h3>
+            <p class="card-description">Open <strong>Merchant Offers → All</strong>. Use <strong>Load more offers</strong> to fill the list, then preview and add the loaded offers for your selected card.</p>
+            <a class="bookmark-link" id="citi-bookmark" role="link" aria-disabled="true" draggable="false" aria-describedby="citi-drag-hint"><span class="drag-icon" aria-hidden="true">⠿</span>Citi Offers helper<span aria-hidden="true">↗</span></a>
+            <p class="drag-hint" id="citi-drag-hint">Drag this button to your bookmarks bar.</p>
+            <div class="copy-actions"><button type="button" id="citi-copy-bookmark" disabled>Copy bookmark URL</button><button type="button" id="citi-copy-source" disabled>Copy console script</button></div>
+            <p class="load-status" id="citi-status" role="status" aria-live="polite">Loading helper…</p>
+            <div class="card-footer"><span id="citi-version">Checking version</span><a href="./Citi_Offers.js" target="_blank" rel="noopener">View source <span aria-hidden="true">↗</span></a></div>
+          </article>
         </div>
-        <p class="validation-note">Chase: one live addition verified. Amex: checked against the page and simulated flows; live activation still needs a test.</p>
+        <p class="validation-note">Chase: one live addition verified. Amex: checked against the page and simulated flows; live activation still needs a test. Citi: one native enrollment and saved state verified live; automatic batch flows use simulations.</p>
       </section>
 
       <section class="routine" aria-labelledby="routine-title">
@@ -64,7 +75,7 @@
         <ol class="steps">
           <li><span class="step-number" aria-hidden="true">01</span><div><h3>Show your bookmarks bar</h3><p>In Chrome, press <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> on Mac, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> on Windows. Drag a helper above into the bar.</p></div></li>
           <li><span class="step-number" aria-hidden="true">02</span><div><h3>Open Offers at your bank</h3><p>Sign in as usual, select the card you want, and open its Offers page. Click the saved bookmark to open the preview panel.</p></div></li>
-          <li><span class="step-number" aria-hidden="true">03</span><div><h3>Test one, then add the rest</h3><p>Choose <strong>Add 1 test offer</strong> first. After it is confirmed, the Add buttons become available again automatically. Continue with <strong>Add available offers</strong>. <strong>Stop</strong> ends the run.</p></div></li>
+          <li><span class="step-number" aria-hidden="true">03</span><div><h3>Test one, then add the rest</h3><p>Choose <strong>Add 1 test offer</strong> first. After it is confirmed, the Add buttons become available again. Continue with <strong>Add available offers</strong>, or <strong>Add loaded offers</strong> in Citi. <strong>Stop</strong> ends the run.</p></div></li>
         </ol>
       </section>
 
@@ -72,9 +83,9 @@
         <h2 id="details-title">A few useful details</h2>
         <div class="detail-grid">
           <details><summary>Prefer to copy instead of drag?</summary><p>Use <strong>Copy bookmark URL</strong>. Create a new Chrome bookmark, name it for your bank, and paste the copied text into its URL field. Keep the <code>javascript:</code> prefix.</p><p>For a one-time run, use <strong>Copy console script</strong>, open the bank’s Offers page, and paste it into Chrome DevTools → Console. Read the source before running it.</p></details>
-          <details><summary>What happens after a page refresh?</summary><p>Refresh closes the helper. Click the saved bookmark again to reopen it. Keep the bank tab active while offers are being added. Each run applies only to the card selected when you open the helper.</p></details>
-          <details><summary>How do updates work?</summary><p>Bookmarks contain a saved copy of the helper. After code changes, return here and replace your bookmark to get the current version shown above.</p><p>Each bank has its own bookmark. Repeat setup for the other bank if you use both.</p></details>
-          <details><summary>Where does the code run?</summary><p>This setup page loads the two helper files from this site. The saved bookmarks run that code inside your bank’s page and use its existing controls. The helper does not request your credentials.</p><p>There are no external scripts, fonts, analytics, or tracking on this page. No bank account data is sent to this setup site. This is an independent personal tool.</p></details>
+          <details><summary>What happens after a page refresh?</summary><p>Refresh closes the helper. Click the saved bookmark again to reopen it. Keep the bank tab active while offers are being added. Check the card and scope shown in the preview before each run.</p></details>
+          <details><summary>How do updates work?</summary><p>Bookmarks contain a saved copy of the helper. After code changes, return here and replace your bookmark to get the current version shown above.</p><p>Each bank has its own bookmark. Repeat setup for each bank you use.</p></details>
+          <details><summary>Where does the code run?</summary><p>This setup page loads the helper source files from this site. The saved bookmarks run that code inside your bank’s page and use its existing controls. The helper does not request your credentials.</p><p>There are no external scripts, fonts, analytics, or tracking on this page. No bank account data is sent to this setup site. This is an independent personal tool.</p></details>
         </div>
       </section>
     </main>

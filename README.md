@@ -1,6 +1,6 @@
 # CreditCardOffers
 
-Preview and add merchant offers for the card you select in Chase or American Express. Each helper opens a small panel with **Refresh preview**, **Add 1 test offer**, **Add available offers**, and **Stop**. Opening a helper does not add anything.
+Preview and add merchant offers in Chase, American Express, or Citi. Each helper opens a small panel with **Refresh preview**, **Add 1 test offer**, **Add available offers** (**Add loaded offers** in Citi), and **Stop**. Opening a helper does not add anything. Check the card and scope in the preview before starting.
 
 ## Install once from GitHub Pages
 
@@ -8,7 +8,7 @@ Preview and add merchant offers for the card you select in Chase or American Exp
 
 1. Open the setup page in desktop Chrome.
 2. Show the bookmarks bar with **⌘ Shift B** on Mac or **Ctrl Shift B** on Windows/Linux.
-3. Drag **Chase Offers helper** and/or **Amex Offers helper** onto the bar. Each bank has a separate bookmark.
+3. Drag **Chase Offers helper**, **Amex Offers helper**, or **Citi Offers helper** onto the bar for each bank you use. Each bank has a separate bookmark.
 
 If dragging is inconvenient, choose **Copy bookmark URL**, create a new bookmark, and paste it into the bookmark's URL field. Keep the `javascript:` prefix.
 
@@ -17,12 +17,16 @@ You save each bookmark once. After refreshing or revisiting your bank, click the
 ## Use a helper
 
 1. Sign in to your bank normally and select the intended card.
-2. For Chase, open **Chase Offers → All offers**. For Amex, open the available **Amex Offers** page in **list view**.
+2. For Chase, open **Chase Offers → All offers**. For Amex, open the available **Amex Offers** page in **list view**. For Citi, open [Merchant Offers](https://online.citi.com/US/nga/products-offers/merchantoffers) and select **All**.
 3. Click the bank's saved bookmark and check the preview.
-4. Start with **Add 1 test offer**. After a verified success, the Add buttons become available again automatically. Continue with **Add available offers**.
+4. Start with **Add 1 test offer**. After a verified success, the Add buttons become available again automatically. Continue with **Add available offers**, or **Add loaded offers** in Citi.
 5. Keep the bank tab visible while the run completes. **Stop** prevents further clicks; an activation already in flight may still finish.
 
-Each run is bound to the account/card selected when the helper opens. Neither helper switches accounts. To use another card, select it in the bank and click its bookmark again.
+Each run is bound to the account/card selected when the helper opens. None of the helpers switches accounts. To use another card, select it in the bank and click its bookmark again. Citi also keeps the **All** tab and the initial merchant search and category filters unchanged throughout a run.
+
+Citi loads offers as you scroll. Its preview counts **unique loaded offers**, merging copies of the same offer shown under different categories. Use **Load more offers** to load additional rows without enrolling in anything. The loader runs for at most 45 seconds or 50 scroll checks; it shows category progress and can be run again if more remain. Completion requires the displayed category totals to be loaded and the end of the offer list to stay stable. **Add loaded offers** handles the currently loaded offers, up to 300 per run; it does not claim that a partial list contains every available offer.
+
+Close any existing Citi dialog before opening the helper. During enrollment, the helper closes only a verified success dialog matching the pending offer, reward, and selected card, after the same offer's saved marker appears in the grid. Other dialogs require manual review.
 
 If no eligible offers are found, the preview shows zero and the Add buttons remain disabled. Use **Refresh preview** when new offers are available. If a result is uncertain, the helper stops and requires a fresh preview before the buttons can be used again; check the last offer first. Disappearance of a button alone is not treated as a confirmed addition.
 
@@ -46,11 +50,18 @@ amexOffersHelper.start(1);
 amexOffersHelper.start();
 amexOffersHelper.stop();
 amexOffersHelper.report;
+
+citiOffersHelper.preview();
+citiOffersHelper.loadMore(); // Read-only loading of more merchant offers
+citiOffersHelper.start(1);
+citiOffersHelper.start();
+citiOffersHelper.stop();
+citiOffersHelper.report;
 ```
 
 ## How setup and updates work
 
-The GitHub Pages installer reads `Chase_Offers.js` and `AMEX_Offers.js` from this repository's published site and embeds the complete code into each bookmark. The saved bookmark does not fetch remote code while it runs on a bank page. The installer has no analytics or external assets, does not ask for credentials, and does not receive account data from the helpers.
+The GitHub Pages installer reads `Chase_Offers.js`, `AMEX_Offers.js`, and `Citi_Offers.js` from this repository's published site and embeds the complete code into each bookmark. The saved bookmark does not fetch remote code while it runs on a bank page. The installer has no analytics or external assets, does not ask for credentials, and does not receive account data from the helpers.
 
 Bookmarklets run only when clicked. Browser or bank content-security rules may block them; the console option is available when permitted. This project is an independent personal tool.
 
@@ -60,12 +71,14 @@ Chase: one live addition and return to the grid were verified on November 1, 202
 
 Amex: the current merchant-row and saved-state markup was inspected on a live account with no available offers. The zero-offer preview and simulated activation flows are checked; live activation remains unverified until a new eligible offer is available. Use the one-offer test first when one appears.
 
+Citi: one enrollment through the native grid control and its saved state were confirmed live on November 1, 2026. The helper's read-only preview and loading through the displayed category totals were also verified live. It uses the observed merchant-specific saved marker and matching success dialog; automatic batch behavior is checked with simulations. Start with the one-offer test before adding a batch.
+
 ## Development and hosting
 
 No dependencies or build step are required. With Node.js 22 or later:
 
 ```sh
-node --test Chase_Offers.test.cjs AMEX_Offers.test.cjs
+node --test Chase_Offers.test.cjs AMEX_Offers.test.cjs Citi_Offers.test.cjs
 ```
 
 To preview the installer locally, serve the repository over HTTP rather than opening `index.html` as a file:
