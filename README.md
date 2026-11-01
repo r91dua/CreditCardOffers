@@ -76,4 +76,4 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8765/`. The page fetches the helper files at setup time, so it needs an HTTP server.
 
-GitHub Pages publishes **`main` → `/(root)`**. `index.html`, `installer.css`, and `installer.js` make up the installer; `.nojekyll` keeps it a plain static site. Changes pushed to `main` are published by GitHub Pages. The previous separate Chase installer and generated bookmark files have been replaced by the shared setup page.
+GitHub Pages publishes **`main` → `/(root)`**. `index.html`, `installer.css`, `installer.js`, and `favicon.svg` make up the installer; `.nojekyll` keeps it a plain static site. Changes pushed to `main` are published by GitHub Pages. The previous separate Chase installer and generated bookmark files have been replaced by the shared setup page.
