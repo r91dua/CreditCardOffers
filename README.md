@@ -1,49 +1,79 @@
 # CreditCardOffers
 
-Chase and American Express offer helpers.
+Preview and add merchant offers for the card you select in Chase or American Express. Each helper opens a small panel with **Refresh preview**, **Add 1 test offer**, **Add available offers**, and **Stop**. Opening a helper does not add anything.
 
-## Chase Offers
+## Install once from GitHub Pages
 
-The Chase helper opens a preview panel. It does not activate anything until you press an Add button. It operates only on the account selected when you open the helper and stops if that account changes.
+**[Open the setup page](https://r91dua.github.io/CreditCardOffers/)**
 
-### Bookmarklet
+1. Open the setup page in desktop Chrome.
+2. Show the bookmarks bar with **⌘ Shift B** on Mac or **Ctrl Shift B** on Windows/Linux.
+3. Drag **Chase Offers helper** and/or **Amex Offers helper** onto the bar. Each bank has a separate bookmark.
 
-1. Download or clone this repository and open `Install_Chase_Offers.html` in Chrome.
-2. Drag the **Chase Offers** button onto Chrome's bookmarks bar.
-3. In Chase, select the desired account and open **Chase Offers → All offers**. Refresh once if an older console script may still be running.
-4. Click the saved bookmark. Check the preview, then use **Add 1 test offer** or **Add available offers**. Keep the Chase tab visible while it runs.
+If dragging is inconvenient, choose **Copy bookmark URL**, create a new bookmark, and paste it into the bookmark's URL field. Keep the `javascript:` prefix.
 
-To use another account, select it in Chase and click the bookmark again. **Stop** prevents further clicks; an in-flight activation may still finish. If an offer's result cannot be confirmed, the helper stops for you to check it before refreshing the preview.
+You save each bookmark once. After refreshing or revisiting your bank, click the saved bookmark to reopen the panel. After a helper update, return to the setup page and replace that bookmark to get the displayed version.
 
-The bookmarklet contains the complete script and does not fetch remote code. Reinstall the bookmark after updating the helper. `Chase_Offers.bookmarklet.txt` contains the URL for manual bookmark creation.
+## Use a helper
 
-### Console
+1. Sign in to your bank normally and select the intended card.
+2. For Chase, open **Chase Offers → All offers**. For Amex, open the available **Amex Offers** page in **list view**.
+3. Click the bank's saved bookmark and check the preview.
+4. Start with **Add 1 test offer**. After a verified success, the Add buttons become available again automatically. Continue with **Add available offers**.
+5. Keep the bank tab visible while the run completes. **Stop** prevents further clicks; an activation already in flight may still finish.
 
-On the Chase Offers grid, open Chrome DevTools with **⌘ Option J** on Mac or **Ctrl Shift J** on Windows/Linux. Paste the contents of `Chase_Offers.js` and press Return. The same preview panel opens.
+Each run is bound to the account/card selected when the helper opens. Neither helper switches accounts. To use another card, select it in the bank and click its bookmark again.
 
-Optional console controls:
+If no eligible offers are found, the preview shows zero and the Add buttons remain disabled. Use **Refresh preview** when new offers are available. If a result is uncertain, the helper stops and requires a fresh preview before the buttons can be used again; check the last offer first. Disappearance of a button alone is not treated as a confirmed addition.
+
+Refresh the bank page before first use if an older console script may still be running. These helpers deliberately stop when the bank changes its markup or the page becomes ambiguous. They operate on recognized merchant offers, not general product promotions or account enrollments.
+
+## Console alternative
+
+The setup page also provides **Copy console script**. On the appropriate bank's Offers page, open Chrome DevTools → Console with **⌘ Option J** on Mac or **Ctrl Shift J** on Windows/Linux, paste the script, and press Return. It opens the same preview panel.
+
+Optional controls:
 
 ```js
 chaseOffersHelper.preview(); // Read-only scan
-chaseOffersHelper.start(1);  // Activate at most one available offer
-chaseOffersHelper.start();   // Activate up to 200 available offers
-chaseOffersHelper.stop();    // Stop further actions
-chaseOffersHelper.report;    // Inspect the last preview or run
+chaseOffersHelper.start(1);  // Add at most one offer
+chaseOffersHelper.start();   // Add available offers, up to the run limit
+chaseOffersHelper.stop();
+chaseOffersHelper.report;    // Last preview or run
+
+amexOffersHelper.preview();
+amexOffersHelper.start(1);
+amexOffersHelper.start();
+amexOffersHelper.stop();
+amexOffersHelper.report;
 ```
 
-The helper targets the current Chase grid's offer IDs and plus controls, recognizes saved markers, and confirms each activation after returning from the detail page. It refuses incomplete grids or unfamiliar markup. If necessary, scroll through All offers and refresh the preview.
+## How setup and updates work
 
-### Development and verification
+The GitHub Pages installer reads `Chase_Offers.js` and `AMEX_Offers.js` from this repository's published site and embeds the complete code into each bookmark. The saved bookmark does not fetch remote code while it runs on a bank page. The installer has no analytics or external assets, does not ask for credentials, and does not receive account data from the helpers.
 
-No dependencies are required. With Node.js 22 or later:
+Bookmarklets run only when clicked. Browser or bank content-security rules may block them; the console option is available when permitted. This project is an independent personal tool.
+
+## Verification
+
+Chase: one live addition and return to the grid were verified on November 1, 2026. Automated tests also cover batch behavior, replaced/reordered tiles, account changes, cancellation, duplicate runs, and unconfirmed results.
+
+Amex: the current merchant-row and saved-state markup was inspected on a live account with no available offers. The zero-offer preview and simulated activation flows are checked; live activation remains unverified until a new eligible offer is available. Use the one-offer test first when one appears.
+
+## Development and hosting
+
+No dependencies or build step are required. With Node.js 22 or later:
 
 ```sh
-node --test Chase_Offers.test.cjs
-node build-bookmarklet.cjs
+node --test Chase_Offers.test.cjs AMEX_Offers.test.cjs
 ```
 
-The tests simulate DOM replacement, reordered cards, shadow-DOM Back navigation, account changes, cancellation, duplicate runs, and unconfirmed activations. They do not contact Chase. One live activation was verified on November 1, 2026; the full batch flow is covered by simulations. Chase can change its interface, so use the one-offer test after a site update.
+To preview the installer locally, serve the repository over HTTP rather than opening `index.html` as a file:
 
-## American Express
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1
+```
 
-`AMEX_Offers.js` is the existing console helper. Its behavior was not reviewed as part of the Chase update.
+Open `http://127.0.0.1:8765/`. The page fetches the helper files at setup time, so it needs an HTTP server.
+
+GitHub Pages publishes **`main` → `/(root)`**. `index.html`, `installer.css`, and `installer.js` make up the installer; `.nojekyll` keeps it a plain static site. Changes pushed to `main` are published by GitHub Pages. The previous separate Chase installer and generated bookmark files have been replaced by the shared setup page.

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f0">
+  <meta name="description" content="Install local Chase and American Express offer helpers. Preview available offers, add one to test, then add the rest for your selected card.">
+  <title>Credit Card Offers — bookmark helpers</title>
+  <link rel="stylesheet" href="./installer.css">
+  <script src="./installer.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#helpers">Skip to helpers</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="wordmark" href="./" aria-label="Credit Card Offers home"><span class="mark" aria-hidden="true">+</span>Credit Card Offers</a>
+      <a class="quiet-link" href="https://github.com/r91dua/CreditCardOffers" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>A little less clicking</p>
+        <h1 id="page-title">Your offers.<br>A simpler routine.</h1>
+        <p class="intro-copy">Save a helper to your bookmarks bar. Open your bank’s Offers page, click the bookmark, and choose what to add.</p>
+        <div class="intro-facts" aria-label="How the helpers work"><span>Selected card only</span><span>Preview before adding</span><span>No extension to install</span></div>
+      </section>
+
+      <aside id="local-notice" class="notice" hidden aria-labelledby="local-title">
+        <strong id="local-title">Open the hosted setup page</strong>
+        <p>Browsers block source loading when this page is opened as a local file. Use <a href="https://r91dua.github.io/CreditCardOffers/">r91dua.github.io/CreditCardOffers</a> to set up your bookmarks.</p>
+      </aside>
+
+      <section class="helpers-section" id="helpers" aria-labelledby="helpers-title">
+        <div class="section-heading"><h2 id="helpers-title">Choose your helper</h2><span>Save each bookmark once</span></div>
+        <div class="helper-grid">
+          <article class="helper-card chase" data-bank="chase" aria-labelledby="chase-title">
+            <div class="card-topline"><span class="bank-icon" aria-hidden="true">C</span><span class="validation-tag">Live add verified</span></div>
+            <h3 id="chase-title">Chase Offers</h3>
+            <p class="card-description">Open <strong>All offers</strong> for your chosen card. The helper previews available offers and confirms each addition.</p>
+            <a class="bookmark-link" id="chase-bookmark" role="link" aria-disabled="true" draggable="false" aria-describedby="chase-drag-hint"><span class="drag-icon" aria-hidden="true">⠿</span>Chase Offers helper<span aria-hidden="true">↗</span></a>
+            <p class="drag-hint" id="chase-drag-hint">Drag this button to your bookmarks bar.</p>
+            <div class="copy-actions"><button type="button" id="chase-copy-bookmark" disabled>Copy bookmark URL</button><button type="button" id="chase-copy-source" disabled>Copy console script</button></div>
+            <p class="load-status" id="chase-status" role="status" aria-live="polite">Loading helper…</p>
+            <div class="card-footer"><span id="chase-version">Checking version</span><a href="./Chase_Offers.js" target="_blank" rel="noopener">View source <span aria-hidden="true">↗</span></a></div>
+          </article>
+
+          <article class="helper-card amex" data-bank="amex" aria-labelledby="amex-title">
+            <div class="card-topline"><span class="bank-icon" aria-hidden="true">A</span><span class="validation-tag pending">Test one first</span></div>
+            <h3 id="amex-title">Amex Offers</h3>
+            <p class="card-description">Open <strong>Amex Offers</strong> for your chosen card. Preview the list, add one test offer, then continue when it succeeds.</p>
+            <a class="bookmark-link" id="amex-bookmark" role="link" aria-disabled="true" draggable="false" aria-describedby="amex-drag-hint"><span class="drag-icon" aria-hidden="true">⠿</span>Amex Offers helper<span aria-hidden="true">↗</span></a>
+            <p class="drag-hint" id="amex-drag-hint">Drag this button to your bookmarks bar.</p>
+            <div class="copy-actions"><button type="button" id="amex-copy-bookmark" disabled>Copy bookmark URL</button><button type="button" id="amex-copy-source" disabled>Copy console script</button></div>
+            <p class="load-status" id="amex-status" role="status" aria-live="polite">Loading helper…</p>
+            <div class="card-footer"><span id="amex-version">Checking version</span><a href="./AMEX_Offers.js" target="_blank" rel="noopener">View source <span aria-hidden="true">↗</span></a></div>
+          </article>
+        </div>
+        <p class="validation-note">Chase: one live addition verified. Amex: checked against the page and simulated flows; live activation still needs a test.</p>
+      </section>
+
+      <section class="routine" aria-labelledby="routine-title">
+        <div class="routine-intro"><p class="eyebrow">From setup to everyday use</p><h2 id="routine-title">Save once.<br>Click when you need it.</h2></div>
+        <ol class="steps">
+          <li><span class="step-number" aria-hidden="true">01</span><div><h3>Show your bookmarks bar</h3><p>In Chrome, press <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> on Mac, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> on Windows. Drag a helper above into the bar.</p></div></li>
+          <li><span class="step-number" aria-hidden="true">02</span><div><h3>Open Offers at your bank</h3><p>Sign in as usual, select the card you want, and open its Offers page. Click the saved bookmark to open the preview panel.</p></div></li>
+          <li><span class="step-number" aria-hidden="true">03</span><div><h3>Test one, then add the rest</h3><p>Choose <strong>Add 1 test offer</strong> first. After it is confirmed, the Add buttons become available again automatically. Continue with <strong>Add available offers</strong>. <strong>Stop</strong> ends the run.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="details-section" aria-labelledby="details-title">
+        <h2 id="details-title">A few useful details</h2>
+        <div class="detail-grid">
+          <details><summary>Prefer to copy instead of drag?</summary><p>Use <strong>Copy bookmark URL</strong>. Create a new Chrome bookmark, name it for your bank, and paste the copied text into its URL field. Keep the <code>javascript:</code> prefix.</p><p>For a one-time run, use <strong>Copy console script</strong>, open the bank’s Offers page, and paste it into Chrome DevTools → Console. Read the source before running it.</p></details>
+          <details><summary>What happens after a page refresh?</summary><p>Refresh closes the helper. Click the saved bookmark again to reopen it. Keep the bank tab active while offers are being added. Each run applies only to the card selected when you open the helper.</p></details>
+          <details><summary>How do updates work?</summary><p>Bookmarks contain a saved copy of the helper. After code changes, return here and replace your bookmark to get the current version shown above.</p><p>Each bank has its own bookmark. Repeat setup for the other bank if you use both.</p></details>
+          <details><summary>Where does the code run?</summary><p>This setup page loads the two helper files from this site. The saved bookmarks run that code inside your bank’s page and use its existing controls. The helper does not request your credentials.</p><p>There are no external scripts, fonts, analytics, or tracking on this page. No bank account data is sent to this setup site. This is an independent personal tool.</p></details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span>Credit Card Offers · A personal browser helper</span><a href="https://github.com/r91dua/CreditCardOffers/blob/main/README.md" target="_blank" rel="noopener noreferrer">Instructions &amp; project notes <span aria-hidden="true">↗</span></a></footer>
+  </div>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-dialog-title" aria-describedby="copy-dialog-hint">
+    <form method="dialog"><button class="dialog-close" aria-label="Close copy dialog">×</button></form>
+    <h2 id="copy-dialog-title">Copy helper</h2>
+    <p id="copy-dialog-hint">Automatic copying is unavailable. Select the text below and press ⌘C on Mac or Ctrl+C on Windows.</p>
+    <textarea id="copy-text" readonly spellcheck="false" aria-label="Text to copy"></textarea>
+    <button type="button" id="select-copy-text">Select all text</button>
+  </dialog>
+  <noscript><p class="notice">Enable JavaScript on this setup page to load the helper files and create your bookmarks. You can also <a href="https://github.com/r91dua/CreditCardOffers">read the source on GitHub</a>.</p></noscript>
+</body>
+</html>
