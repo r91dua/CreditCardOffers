@@ -1,18 +1,19 @@
 /*
  * Amex Offers helper — opens a preview panel; never adds on installation.
- * Open https://global.americanexpress.com/offers/eligible for your chosen card.
+ * Open Amex Offers in list view for your chosen card.
  * Console controls: amexOffersHelper.preview(), .start(1), .start(), .stop()
  * Refresh before first use to stop any older console script still running.
  * Uses only the observed merchant list Add button. Other layouts stop for review.
  * No requests, account switching, or browser-history navigation are performed.
- * Live activation has not been verified; test one available offer first.
+ * One live addition was verified on 2026-11-21; test one available offer first.
  */
 (() => {
   "use strict";
 
-  const VERSION = "2026-11-01.2";
+  const VERSION = "2026-11-21.1";
   const HOST = "global.americanexpress.com";
-  const PATH = "/offers/eligible";
+  const PATHS = new Set(["/offers", "/offers/eligible"]);
+  const initialPath = location.pathname;
   const SELECTED = '[data-testid="simple_switcher_selected_option_display"]';
   const SWITCHER = '[data-testid="simple_switcher_combobox"][role="combobox"]';
   const ROOT = '[data-testid="recommendedOffersContainer"]';
@@ -37,11 +38,17 @@
     if (displays.length !== 1 || !label || !display.closest(SWITCHER)) {
       throw new Error("The selected Amex card could not be identified. Close the card picker and try again.");
     }
-    return { label, account: new URLSearchParams(location.search).get("opaqueAccountId") };
+    const params = new URLSearchParams(location.search);
+    const accounts = ["account_key", "opaqueAccountId"].map((key) => params.getAll(key));
+    if (accounts.some((values) => values.length > 1 || values.some((value) => !value.trim()))) {
+      throw new Error("The selected Amex account is ambiguous. Reopen Offers for the intended card and try again.");
+    }
+    return { label, account: JSON.stringify(accounts) };
   }
 
   function eligiblePage() {
-    if (location.protocol !== "https:" || location.hostname !== HOST || location.pathname !== PATH) {
+    if (location.protocol !== "https:" || location.hostname !== HOST || !PATHS.has(location.pathname) ||
+        location.pathname !== initialPath) {
       throw new Error("Open the Amex Offers Available page for your chosen card, then run this helper again.");
     }
   }
@@ -128,7 +135,8 @@
     const add = row.querySelectorAll(ADD);
     const details = row.querySelectorAll(DETAILS);
     const success = row.querySelectorAll(SUCCESS);
-    if (add.length === 1 && details.length === 0 && success.length === 0) return "available";
+    // Current list rows include View Details before enrollment. Older rows did not.
+    if (add.length === 1 && details.length <= 1 && success.length === 0) return "available";
     if (add.length === 0 && details.length === 1 && success.length === 1) return "already added";
     return "unknown";
   }

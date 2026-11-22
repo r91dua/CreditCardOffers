@@ -32,7 +32,7 @@ function fixture(specs = [{ id: "offer-a" }], options = {}) {
   };
   env.location = {
     protocol: "https:", hostname: "global.americanexpress.com", pathname: "/offers/eligible",
-    search: "?opaqueAccountId=test-account", hash: ""
+    search: "?opaqueAccountId=test-account", hash: "", ...options.location
   };
   const element = (textContent = "") => ({
     textContent, style: {}, disabled: false, isConnected: true, listeners: {},
@@ -68,20 +68,21 @@ function fixture(specs = [{ id: "offer-a" }], options = {}) {
       querySelectorAll(selector) {
         if (selector === "h3") return [row.heading];
         if (selector === "button") return row.promo ? [row.promoButton] :
-          [row.terms, ...(row.saved ? [row.details] : row.transitional ? [] : [row.add]), ...(spec.extraButtons || [])];
+          [...row.querySelectorAll(TERMS), ...row.querySelectorAll(ADD), ...row.querySelectorAll(DETAILS), ...(spec.extraButtons || [])];
         if (selector === DESCRIPTION) return row.descriptions;
         if (selector === "p") return row.promo ? [] : [row.expiry];
         if (selector === TERMS) return row.promo ? [] : [row.terms];
-        if (selector === ADD) return row.promo || row.saved || row.transitional ? [] : [row.add];
-        if (selector === DETAILS) return !row.promo && row.saved ? [row.details] : [];
-        if (selector === SUCCESS) return !row.promo && row.saved ? [row.success] : [];
+        if (selector === ADD) return controls(row.add, row.promo ? 0 : spec.addCount ?? (row.saved || row.transitional ? 0 : 1));
+        if (selector === DETAILS) return controls(row.details, row.promo ? 0 : spec.detailsCount ?? (row.saved || spec.availableDetails ? 1 : 0));
+        if (selector === SUCCESS) return controls(row.success, row.promo ? 0 : spec.successCount ?? (row.saved ? 1 : 0));
         const markers = markerQuery(selector, [row]);
         if (markers) return markers;
         throw new Error(`Unexpected row selector: ${selector}`);
       },
       querySelector(selector) { return this.querySelectorAll(selector)[0] || null; },
       contains(node) {
-        return node === row || [row.heading, ...row.descriptions, row.expiry, row.add, row.details, row.success, row.terms, row.promoButton].includes(node);
+        return node === row || node?.ownerRow === row ||
+          [row.heading, ...row.descriptions, row.expiry, row.add, row.details, row.success, row.terms, row.promoButton].includes(node);
       },
       scrollIntoView() { env.scrolled = row.id; env.onScroll?.(row); }
     };
@@ -96,18 +97,23 @@ function fixture(specs = [{ id: "offer-a" }], options = {}) {
         else row.saved = true;
       }
     };
-    row.details = { ...element("View Details"), tagName: "BUTTON", matches: (s) => s === DETAILS };
+    row.details = {
+      ...element("View Details"), tagName: "BUTTON", matches: (s) => s === DETAILS,
+      click() { throw new Error("View Details must never be used as an activation target"); }
+    };
     row.success = { ...element(), matches: (s) => s === SUCCESS };
     row.terms = { ...element("Terms"), tagName: "BUTTON", matches: (s) => s === TERMS };
     row.promoButton = {
       ...element(spec.promoButton || "Learn More"), tagName: "BUTTON",
       click() { env.clicks.push({ id: row.id, target: this }); }
     };
+    function controls(node, count) {
+      return Array.from({ length: count }, (_, i) => i === 0 ? node : { ...node, ownerRow: row });
+    }
     return row;
   };
   env.rows = specs.map(env.makeRow);
-  const rowButtons = () => env.rows.flatMap((row) => row.promo ? [row.promoButton] :
-    [row.terms, ...(row.saved ? [row.details] : row.transitional ? [] : [row.add])]);
+  const rowButtons = () => env.rows.flatMap((row) => row.querySelectorAll("button"));
   const headingNodes = () => env.rows.map((row) => row.heading);
   const list = {
     contains: (node) => env.listExtraMarkers.includes(node) || env.rows.some((row) => row.contains(node)),
@@ -167,7 +173,7 @@ function fixture(specs = [{ id: "offer-a" }], options = {}) {
       if (selector === SELECTED) return Array.from({ length: env.selectedCount }, () => selected);
       if (selector === ROOT) return env.rootPresent ? [root] : [];
       if (selector === HEADER) return Array.from({ length: env.headerCount }, () => ({}));
-      if (selector === ANY_ADD) return [...env.rows.filter((row) => !row.promo && !row.saved && !row.transitional).map((row) => row.add), ...env.extraAdd];
+      if (selector === ANY_ADD) return [...env.rows.flatMap((row) => row.querySelectorAll(ADD)), ...env.extraAdd];
       const markers = markerQuery(selector, env.rows, [...env.extraAdd, ...env.listExtraMarkers, ...env.rootExtraMarkers]);
       if (markers) return markers;
       throw new Error(`Unexpected document selector: ${selector}`);
@@ -223,6 +229,163 @@ test("zero eligible offers is a valid read-only preview with disabled Add button
   assert.equal(report.outcome, "finished");
   assert.equal(report.confirmed, 0);
   assert.equal(env.clicks.length, 0);
+});
+
+test("modern Amex route supports an available offer with View Details already present", async () => {
+  const env = fixture([{ id: "modern-offer", availableDetails: true }], {
+    location: { pathname: "/offers", search: "?account_key=modern-test-account" }
+  });
+  assert.equal(env.helper().report.total, 1);
+  assert.equal(env.helper().report.available, 1);
+  assert.equal(env.ui.one.disabled, false);
+  assert.equal(env.clicks.length, 0);
+  const report = await env.helper().start(1);
+  assert.equal(report.outcome, "finished");
+  assert.equal(report.confirmed, 1);
+  assert.deepEqual(env.clicks.map((click) => click.id), ["modern-offer"]);
+  assert.equal(env.clicks[0].target, env.rows[0].add);
+});
+
+test("legacy eligible route and opaqueAccountId remain supported", async () => {
+  const env = fixture([{ id: "legacy-offer" }], {
+    location: { pathname: "/offers/eligible", search: "?opaqueAccountId=legacy-test-account" }
+  });
+  assert.equal(env.helper().report.available, 1);
+  const report = await env.helper().start(1);
+  assert.equal(report.outcome, "finished");
+  assert.equal(report.confirmed, 1);
+  assert.equal(env.clicks.length, 1);
+});
+
+test("both supported routes remain bound to the exact route used at installation", async () => {
+  for (const pathname of ["/offers", "/offers/eligible"]) {
+    const env = fixture([{ id: "route-bound" }], { location: { pathname } });
+    env.onScroll = () => { env.location.pathname = pathname === "/offers" ? "/offers/eligible" : "/offers"; };
+    const report = await env.helper().start();
+    assert.equal(report.outcome, "needs attention", pathname);
+    assert.equal(report.attempted, 0, pathname);
+    assert.equal(env.clicks.length, 0, pathname);
+  }
+});
+
+test("changing between supported routes after a click cannot confirm or advance", async () => {
+  const env = fixture([{ id: "a" }, { id: "b" }], { location: { pathname: "/offers", search: "?account_key=test-modern" } });
+  env.onClick = (row) => { row.saved = true; env.location.pathname = "/offers/eligible"; };
+  const report = await env.helper().start();
+  assert.equal(report.outcome, "needs attention");
+  assert.equal(report.attempted, 1);
+  assert.equal(report.confirmed, 0);
+  assert.equal(env.clicks.length, 1);
+});
+
+test("unobserved Amex route variants are rejected at installation", () => {
+  for (const pathname of ["/offers/", "/offers/eligible/", "/offers/added", "/offers/eligible/other"]) {
+    assert.throws(() => fixture([], { location: { pathname } }), /Open the Amex Offers Available page/, pathname);
+  }
+});
+
+test("modern account_key change stops before clicking even when the selected-card label is unchanged", async () => {
+  const env = fixture([{ id: "modern" }], { location: { pathname: "/offers", search: "?account_key=test-a" } });
+  env.onScroll = () => { env.location.search = "?account_key=test-b"; };
+  const report = await env.helper().start();
+  assert.equal(report.outcome, "needs attention");
+  assert.match(report.message, /selected Amex card changed/);
+  assert.equal(report.attempted, 0);
+  assert.equal(env.clicks.length, 0);
+});
+
+test("both account query keys are bound by presence and value", async () => {
+  const changes = [
+    ["?account_key=modern-a&opaqueAccountId=legacy-a", "?account_key=modern-b&opaqueAccountId=legacy-a"],
+    ["?account_key=modern-a&opaqueAccountId=legacy-a", "?account_key=modern-a&opaqueAccountId=legacy-b"],
+    ["?account_key=modern-a&opaqueAccountId=legacy-a", "?account_key=modern-a"],
+    ["?account_key=modern-a&opaqueAccountId=legacy-a", "?opaqueAccountId=legacy-a"],
+    ["?account_key=test-a", "?account_key=test-a&opaqueAccountId=test-a"],
+    ["?opaqueAccountId=test-a", "?account_key=test-a&opaqueAccountId=test-a"],
+    ["?account_key=test-a", "?opaqueAccountId=test-a"],
+    ["?opaqueAccountId=test-a", "?account_key=test-a"],
+    ["", "?account_key=test-a"],
+    ["", "?opaqueAccountId=test-a"]
+  ];
+  for (const [initial, changed] of changes) {
+    const env = fixture([{ id: "query-bound" }], { location: { pathname: "/offers", search: initial } });
+    env.onScroll = () => { env.location.search = changed; };
+    const report = await env.helper().start();
+    assert.equal(report.outcome, "needs attention", `${initial} → ${changed}`);
+    assert.equal(report.attempted, 0, `${initial} → ${changed}`);
+    assert.equal(env.clicks.length, 0);
+  }
+});
+
+test("duplicate or blank values in either account query key prevent installation", () => {
+  for (const key of ["account_key", "opaqueAccountId"]) {
+    for (const search of [`?${key}=test-a&${key}=test-b`, `?${key}=test-a&${key}=test-a`, `?${key}=`, `?${key}`, `?${key}=%20%20`]) {
+      assert.throws(() => fixture([], { location: { pathname: "/offers", search } }), /selected Amex account is ambiguous/, search);
+    }
+  }
+});
+
+test("introducing duplicate or blank account parameters during a run prevents clicking", async () => {
+  for (const key of ["account_key", "opaqueAccountId"]) {
+    for (const changed of [`?${key}=test-a&${key}=test-b`, `?${key}=`]) {
+      const env = fixture([{ id: "query-change" }], { location: { pathname: "/offers", search: `?${key}=test-a` } });
+      env.onScroll = () => { env.location.search = changed; };
+      const report = await env.helper().start();
+      assert.equal(report.outcome, "needs attention");
+      assert.match(report.message, /selected Amex account is ambiguous/);
+      assert.equal(report.attempted, 0);
+      assert.equal(env.clicks.length, 0);
+    }
+  }
+});
+
+test("account_key changes after one click prevent confirmation and additional offers", async () => {
+  const env = fixture([{ id: "a", availableDetails: true }, { id: "b", availableDetails: true }], {
+    location: { pathname: "/offers", search: "?account_key=test-a" }
+  });
+  env.onClick = (row) => { row.saved = true; env.location.search = "?account_key=test-b"; };
+  const report = await env.helper().start();
+  assert.equal(report.outcome, "needs attention");
+  assert.equal(report.confirmed, 0);
+  assert.equal(report.attempted, 1);
+  assert.equal(env.clicks.length, 1);
+});
+
+test("available rows allow zero or one Details control but require no saved marker", async () => {
+  for (const detailsCount of [0, 1]) {
+    const env = fixture([{ id: `details-${detailsCount}`, availableDetails: detailsCount === 1 }]);
+    assert.equal(env.helper().report.available, 1);
+    const report = await env.helper().start(1);
+    assert.equal(report.outcome, "finished");
+    assert.equal(report.confirmed, 1);
+    assert.equal(env.clicks.length, 1);
+    assert.equal(env.clicks[0].target, env.rows[0].add);
+  }
+});
+
+test("saved rows still require no Add control and exactly one Details and success marker", () => {
+  const valid = fixture([{ id: "saved-valid", saved: true }]);
+  assert.equal(valid.helper().report.available, 0);
+  assert.equal(valid.helper().report.rows[0].status, "already added");
+  for (const controls of [{ detailsCount: 0 }, { detailsCount: 2 }, { successCount: 0 }, { successCount: 2 }, { addCount: 1 }]) {
+    const env = fixture([{ id: "saved-invalid", saved: true, ...controls }]);
+    assert.equal(env.helper().report, null);
+    assert.match(env.ui.status.textContent, /unfamiliar state/);
+    assert.equal(env.ui.one.disabled, true);
+    assert.equal(env.clicks.length, 0);
+  }
+});
+
+test("duplicate Details controls and any success marker alongside Add remain unknown", async () => {
+  for (const controls of [{ detailsCount: 2 }, { detailsCount: 0, successCount: 1 }, { detailsCount: 1, successCount: 1 }, { detailsCount: 1, successCount: 2 }]) {
+    const env = fixture([{ id: "ambiguous-controls", ...controls }]);
+    assert.equal(env.helper().report, null);
+    assert.match(env.ui.status.textContent, /unfamiliar state/);
+    assert.equal(env.ui.one.disabled, true);
+    assert.equal(env.ui.all.disabled, true);
+    await env.helper().start();
+    assert.equal(env.clicks.length, 0);
+  }
 });
 
 test("thirteen generic bank promotion rows in the shared list yield zero merchant offers", async () => {

@@ -69,7 +69,7 @@ Bookmarklets run only when clicked. Browser or bank content-security rules may b
 
 Chase: one live addition and return to the grid were verified on November 1, 2026. Automated tests also cover batch behavior, replaced/reordered tiles, account changes, cancellation, duplicate runs, and unconfirmed results.
 
-Amex: the current merchant-row and saved-state markup was inspected on a live account with no available offers. The zero-offer preview and simulated activation flows are checked; live activation remains unverified until a new eligible offer is available. Use the one-offer test first when one appears.
+Amex: the current `/offers?account_key=…` page, available-offer preview, and one live addition with the same-offer saved state were verified on November 21, 2026. The legacy `/offers/eligible` route is also supported. Runs remain bound to the initial route, selected card, and both recognized account parameters. Automated tests cover both layouts, account changes, cancellation, and unconfirmed results. After updating, replace your saved Amex bookmark from the setup page to use version `2026-11-21.1`.
 
 Citi: one enrollment through the native grid control and its saved state were confirmed live on November 1, 2026. The helper's read-only preview and loading through the displayed category totals were also verified live. It uses the observed merchant-specific saved marker and matching success dialog; automatic batch behavior is checked with simulations. Start with the one-offer test before adding a batch.
 
