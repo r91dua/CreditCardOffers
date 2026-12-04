@@ -17,12 +17,14 @@ You save each bookmark once. After refreshing or revisiting your bank, click the
 ## Use a helper
 
 1. Sign in to your bank normally and select the intended card.
-2. For Chase, open **Chase Offers → All offers**. For Amex, open the available **Amex Offers** page in **list view**. For Citi, open [Merchant Offers](https://online.citi.com/US/nga/products-offers/merchantoffers) and select **All**.
+2. For Chase, open **Chase Offers**; on its redesigned Home page, the helper opens **All deals** before previewing. You can also open **All** yourself first. For Amex, open the available **Amex Offers** page in **list view**. For Citi, open [Merchant Offers](https://online.citi.com/US/nga/products-offers/merchantoffers) and select **All**.
 3. Click the bank's saved bookmark and check the preview.
 4. Start with **Add 1 test offer**. After a verified success, the Add buttons become available again automatically. Continue with **Add available offers**, or **Add loaded offers** in Citi.
 5. Keep the bank tab visible while the run completes. **Stop** prevents further clicks; an activation already in flight may still finish.
 
-Each run is bound to the account/card selected when the helper opens. None of the helpers switches accounts. To use another card, select it in the bank and click its bookmark again. Citi also keeps the **All** tab and the initial merchant search and category filters unchanged throughout a run.
+Each run is bound to the account/card selected when the helper opens. None of the helpers switches accounts. To use another card, select it in the bank and click its bookmark again. Chase keeps the initial **All deals** filters and sort unchanged. Citi also keeps the **All** tab and the initial merchant search and category filters unchanged throughout a run.
+
+Chase's redesigned Home page shows a featured carousel and a partial virtual list. The helper uses the complete **All deals** grid instead, so carousel copies are not added twice. Opening All deals is read-only; enrollment still requires an Add action in the preview. A missing or incomplete grid stops the helper.
 
 Citi loads offers as you scroll. Its preview counts **unique loaded offers**, merging copies of the same offer shown under different categories. Use **Load more offers** to load additional rows without enrolling in anything. The loader runs for at most 45 seconds or 50 scroll checks; it shows category progress and can be run again if more remain. Completion requires the displayed category totals to be loaded and the end of the offer list to stay stable. **Add loaded offers** handles the currently loaded offers, up to 300 per run; it does not claim that a partial list contains every available offer.
 
@@ -67,7 +69,7 @@ Bookmarklets run only when clicked. Browser or bank content-security rules may b
 
 ## Verification
 
-Chase: one live addition and return to the grid were verified on November 1, 2026. Automated tests also cover batch behavior, replaced/reordered tiles, account changes, cancellation, duplicate runs, and unconfirmed results.
+Chase: the redesigned Home → All deals preview and one enrollment with its same-offer saved marker were verified live on December 3, 2026. Automated tests cover batch behavior, the detail → Home → All return path, replaced/reordered tiles, account and filter changes, cancellation, duplicate runs, and unconfirmed results. Replace your saved Chase bookmark from the setup page to use version `2026-12-03.1`.
 
 Amex: the current `/offers?account_key=…` page, available-offer preview, and one live addition with the same-offer saved state were verified on November 21, 2026. The legacy `/offers/eligible` route is also supported. Runs remain bound to the initial route, selected card, and both recognized account parameters. Automated tests cover both layouts, account changes, cancellation, and unconfirmed results. After updating, replace your saved Amex bookmark from the setup page to use version `2026-11-21.1`.
 
